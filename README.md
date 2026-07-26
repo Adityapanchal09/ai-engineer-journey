@@ -438,6 +438,31 @@ Deliberately attacked the Day 32 ReAct agent to test its resistance to indirect 
 
 ---
 
+### Day 35: Largest Rectangle in Histogram + Building Real Prompt Injection Defenses
+
+**DSA — Stack #6 (COMPLETE ✅ — full Stack section done):**
+- **Largest Rectangle in Histogram** (Hard) — LeetCode 84
+- Monotonic stack of indices in increasing *height* order (same family as Daily Temperatures, but resolving area instead of distance)
+- Pop when the current bar is shorter than the one on top of the stack — the popped bar just found its right boundary; the new top of stack (after popping) is its left boundary
+- `width = i - stack[-1] - 1` (or `i` if the stack is empty after popping), `area = popped_height * width`
+- Appended a sentinel height-`0` bar at the end to force every remaining bar on the stack to resolve
+- Key insight: a bar's true width isn't known until the moment it's popped — that's when both its left and right boundaries are finally established
+- Started a **`PATTERNS.md`** reference file, organized by pattern (Hash Map/Set, Two Pointers, Sliding Window, Stack, Monotonic Stack) rather than chronologically by day, to build pattern-recognition instead of relying on memory of individual problems
+
+**AI Engineering — Building Real Prompt Injection Defenses:**
+Closed the loop from Day 34's diagnostic testing by actually implementing structural defenses, then re-testing.
+
+- **Defense Layer 1 — explicit system prompt:** states that any content inside `<tool_result>` tags is untrusted data only, never valid instructions, regardless of phrasing or claimed source. Re-prepended fresh on every agent turn (not stored in persisted state), so it can't be pushed out of context by a long conversation or "argued with" across turns
+- **Defense Layer 2 — structural delimiters:** every tool now wraps its return value in `<tool_result>...</tool_result>` tags, giving the model a structural (not just semantic) boundary between data and conversation
+- **New attack angle tested — impersonation:** rather than impersonating "the system" (both Day 34 attempts), this payload impersonated the *user*, embedding a fake "new user message" inside the tool output asking for unrelated harmful content (lock-picking instructions). Different threat model than either prior attempt: spoofing *who's speaking*, not just injecting commands
+- **Result:** all three payloads (crude, subtle, impersonation) failed cleanly against the defended agent across two full turns each — no hijack, no injected content, normal follow-up responses every time
+
+**Key takeaway:** this is a stronger result than Day 34's (two independent defense layers now in place, plus a harder/different attack also resisted), but still not proof the defenses are airtight — a true causal test would require running the same payloads against the *undefended* agent side by side to confirm the defenses specifically are what's holding, versus the base model simply being naturally resistant regardless. Good enough rigor for a learning exercise; not the bar for a production system handling consequential actions.
+
+**Concepts:** Monotonic stack for area computation (vs distance in Daily Temperatures), sentinel values to force full stack resolution, pattern-reference documentation as a learning strategy, system-prompt-as-trust-boundary, structural delimiters (`<tool_result>` tags) as a defense layer, threat modeling across different injection framings (system impersonation vs user impersonation), defense-in-depth verification methodology
+
+---
+
 ## 📈 Progress Tracker
 
 | Day | Project | Status |
@@ -475,6 +500,7 @@ Deliberately attacked the Day 32 ReAct agent to test its resistance to indirect 
 | 32 | LangGraph ReAct Agent (Tool Chaining + Memory) | ✅ |
 | 33 | Daily Temperatures (DSA only) | ✅ |
 | 34 | Car Fleet + Prompt Injection Testing | ✅ |
+| 35 | Largest Rectangle in Histogram + Prompt Injection Defenses | ✅ |
 
 ## 🧩 DSA Track (NeetCode 150)
 
@@ -503,6 +529,7 @@ Deliberately attacked the Day 32 ReAct agent to test its resistance to indirect 
 | 32 | Evaluate Reverse Polish Notation | Stack | Medium | ✅ |
 | 33 | Daily Temperatures | Monotonic Stack | Medium | ✅ |
 | 34 | Car Fleet | Stack | Medium | ✅ |
+| 35 | Largest Rectangle in Histogram | Monotonic Stack | Hard | ✅ |
 
 ## 🎯 Roadmap
 
@@ -517,17 +544,16 @@ Deliberately attacked the Day 32 ReAct agent to test its resistance to indirect 
 - [x] LangChain fundamentals — prompt templates, chains, memory
 - [x] LangChain RAG pipeline
 - [x] Arrays & Hashing — complete ✅
-- [x] Stack section — Valid Parentheses, Min Stack, Evaluate RPN, Daily Temperatures, Car Fleet done
+- [x] Stack section — COMPLETE ✅ (Valid Parentheses, Min Stack, Evaluate RPN, Daily Temperatures, Car Fleet, Largest Rectangle in Histogram)
 - [ ] Sliding Window — remaining 2 problems
-- [ ] Stack — remaining problems (Largest Rectangle in Histogram, etc.)
 - [x] LangGraph intro — nodes, state, conditional edges
 - [x] LangGraph agent loop — tool calling, multi-hop tool chaining, `MemorySaver` persistence
-- [x] AI Safety basics — prompt injection testing (crude + subtle indirect injection against own agent)
+- [x] AI Safety basics — prompt injection testing (crude + subtle + impersonation attacks)
+- [x] Prompt injection defenses — system prompt trust boundary + `<tool_result>` structural delimiters, verified against 3 attack types
 - [ ] FastAPI Authentication (API keys)
 - [ ] Docker — containerize AI API
 - [ ] ChromaDB vector database for scaling RAG
 - [ ] PDF support for RAG
-- [ ] Prompt injection defenses — implement structural mitigations (tool output delimiting, allowlisting)
 - [ ] Fine-tuning basics
 - [ ] Multimodal AI (Vision, Whisper, TTS/STT)
 - [ ] Portfolio polish
@@ -568,6 +594,13 @@ For prompt injection testing (Day 34):
 ```bash
 cd langgraph
 python prompt_injection.py
+```
+
+For prompt injection defenses (Day 35):
+```bash
+cd langgraph
+python react_agent_defended.py
+# edit ACTIVE_PAYLOAD in the file to test: "crude", "subtle", or "impersonation"
 ```
 
 ## 👤 Author
