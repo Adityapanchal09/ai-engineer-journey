@@ -463,6 +463,55 @@ Closed the loop from Day 34's diagnostic testing by actually implementing struct
 
 ---
 
+### Day 36: Agent Eval Harness (AI only)
+
+**AI Engineering — Building an Eval Harness:**
+Built a small, repeatable eval suite for the ReAct agent's *behavior* (which tools it calls, and when) rather than eyeballing terminal output every time, addressing the evals/observability gap flagged back on Day 26.
+
+- **Core mechanism:** `get_tool_calls_used()` scans every `AIMessage` in the full LangGraph run history and extracts the `tool_calls` field — an objective, code-verified record of what the agent actually did, not what it claims to have done in its final text answer
+- **4 test cases**, each checking a different behavior:
+  1. `direct_knowledge_no_tool` — general knowledge question, agent should NOT call any tool
+  2. `single_tool_calculator` — basic single-tool correctness
+  3. `single_tool_word_length` — same, different tool
+  4. `multi_hop_search_then_calculate` — the Day 32 multi-step chain, now automated instead of manually verified
+- Each case runs on its own isolated `thread_id` so `MemorySaver` state doesn't leak between unrelated test cases
+- Comparison is order-insensitive (`set()` not `list`) — only checks *which* tools were used, not exact call order
+- **Result:** 4/4 passed on first run, including the "no tool needed" case — a good sign the system prompt's explicit "only call a tool when you genuinely need it" instruction is doing real work, since over-eager tool-calling is a common agent failure mode
+
+**Key takeaway:** a single pass doesn't prove reliable behavior — LLM outputs aren't fully deterministic, so real eval practice means running the same suite N times and tracking a pass *rate*, not a one-off pass/fail. Natural next step: loop each case 5–10x and report percentages instead of binary pass/fail.
+
+**Concepts:** Automated behavioral testing for non-deterministic LLM systems, inspecting structured `tool_calls` data vs parsing free-text output, test isolation via per-case `thread_id`, order-insensitive set comparison, eval harness design (input → expected outcome → automated check)
+
+---
+
+### Day 37: Semantic Chunking Comparison + Minimum Window Substring
+
+**DSA — Sliding Window #5:**
+- **Minimum Window Substring** (Hard) — LeetCode 76
+- 5/6 Sliding Window problems done — **Sliding Window Maximum** (Hard, LeetCode 239) is the one remaining problem to fully close out the section
+
+**AI Engineering — Semantic Chunking Comparison:**
+Kicked off Phase 2 (Advanced RAG) by testing whether prioritizing sentence boundaries in chunking actually changes retrieval quality on the Day 30 Study Notes Chatbot's notes — not just reading about the concept, but measuring it directly.
+
+- **Setup:** two `RecursiveCharacterTextSplitter` configs run against the same notes and same test queries
+  - **Basic** (Day 30 default): `separators=["\n\n", "\n", " ", ""]`
+  - **Semantic**: `separators=["\n\n", "\n", ". ", " "]` — adds sentence-boundary splitting (`". "`) before falling back to raw spaces
+- Built an `ends_cleanly()` heuristic to measure, across all chunks, what percentage end on a sentence-ending punctuation mark rather than being cut off mid-thought
+- Tested at three chunk sizes (500, 150, and a smaller size) to try to force a divergence between the two splitters
+
+**Result:** identical retrieval output and identical "ends cleanly" percentage (100%, then 68.4%) across all three chunk sizes tested — semantic and basic splitting produced no measurable difference on this notes file.
+
+**Root cause diagnosis (the actual finding):** the notes are formatted as short, line-broken bullet-style content rather than dense multi-sentence paragraphs.
+- `RecursiveCharacterTextSplitter` only escalates to the next separator in its list when a chunk is still too big after trying the current one
+- Since `\n` (line breaks) already produced chunks at or below sentence granularity, the `". "` separator never got a chance to trigger
+- Even where a single line did exceed the chunk size, it tended to be a short phrase/bullet without a `". "` pattern to split on anyway — so the semantic splitter fell through to the same raw-space split as basic, by necessity rather than coincidence
+
+**Conclusion:** semantic chunking's benefit is conditional on source document structure. It matters for dense, unstructured prose (scraped web pages, PDF-extracted paragraphs) where natural line breaks don't align with sentence boundaries — not for pre-structured, line-broken notes like these. A "no difference detected" result, diagnosed down to its actual mechanism across three test conditions, rather than assumed to mean the technique doesn't work.
+
+**Concepts:** `RecursiveCharacterTextSplitter` separator priority/escalation order, chunk-boundary quality heuristics, hypothesis testing across multiple conditions (chunk sizes) to isolate a root cause, source-format-dependent technique tradeoffs, distinguishing "technique doesn't help here" from "technique doesn't work"
+
+---
+
 ## 📈 Progress Tracker
 
 | Day | Project | Status |
@@ -501,6 +550,8 @@ Closed the loop from Day 34's diagnostic testing by actually implementing struct
 | 33 | Daily Temperatures (DSA only) | ✅ |
 | 34 | Car Fleet + Prompt Injection Testing | ✅ |
 | 35 | Largest Rectangle in Histogram + Prompt Injection Defenses | ✅ |
+| 36 | Agent Eval Harness (AI only) | ✅ |
+| 37 | Semantic Chunking Comparison + Minimum Window Substring | ✅ |
 
 ## 🧩 DSA Track (NeetCode 150)
 
@@ -530,6 +581,7 @@ Closed the loop from Day 34's diagnostic testing by actually implementing struct
 | 33 | Daily Temperatures | Monotonic Stack | Medium | ✅ |
 | 34 | Car Fleet | Stack | Medium | ✅ |
 | 35 | Largest Rectangle in Histogram | Monotonic Stack | Hard | ✅ |
+| 37 | Minimum Window Substring | Sliding Window | Hard | ✅ |
 
 ## 🎯 Roadmap
 
@@ -539,17 +591,19 @@ Closed the loop from Day 34's diagnostic testing by actually implementing struct
 - [x] Frontend streaming chat UI
 - [x] Multi-turn conversation memory
 - [x] AI Personality Switcher
-- [x] Sliding Window — 4/6 done
+- [x] Sliding Window — 5/6 done
 - [x] Structured Outputs with Pydantic
 - [x] LangChain fundamentals — prompt templates, chains, memory
 - [x] LangChain RAG pipeline
 - [x] Arrays & Hashing — complete ✅
 - [x] Stack section — COMPLETE ✅ (Valid Parentheses, Min Stack, Evaluate RPN, Daily Temperatures, Car Fleet, Largest Rectangle in Histogram)
-- [ ] Sliding Window — remaining 2 problems
+- [ ] Sliding Window — remaining 1 problem (Sliding Window Maximum)
 - [x] LangGraph intro — nodes, state, conditional edges
 - [x] LangGraph agent loop — tool calling, multi-hop tool chaining, `MemorySaver` persistence
 - [x] AI Safety basics — prompt injection testing (crude + subtle + impersonation attacks)
 - [x] Prompt injection defenses — system prompt trust boundary + `<tool_result>` structural delimiters, verified against 3 attack types
+- [x] Agent eval harness — automated tool-call behavior testing (4 test cases)
+- [x] Semantic chunking comparison — tested against basic chunking, diagnosed source-format-dependent results
 - [ ] FastAPI Authentication (API keys)
 - [ ] Docker — containerize AI API
 - [ ] ChromaDB vector database for scaling RAG
@@ -601,6 +655,20 @@ For prompt injection defenses (Day 35):
 cd langgraph
 python react_agent_defended.py
 # edit ACTIVE_PAYLOAD in the file to test: "crude", "subtle", or "impersonation"
+```
+
+For the agent eval harness (Day 36):
+```bash
+cd langgraph
+pip install ddgs
+python eval_harness.py
+```
+
+For semantic chunking comparison (Day 37):
+```bash
+cd langchain
+pip install langchain-community langchain-text-splitters langchain-huggingface faiss-cpu sentence-transformers
+python semantic_chunking.py
 ```
 
 ## 👤 Author
