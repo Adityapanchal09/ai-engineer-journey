@@ -13,7 +13,7 @@ load_dotenv()
 app=FastAPI(title="AI Engineer API - DAY 22",version="0.2.0")
 client=AsyncGroq(api_key=os.getenv("GROQ_API_KEY")) #note:AsyncGroq
 
-MODEL="qwen/qwen3.6-27b" 
+MODEL="openai/gpt-oss-120b" 
 
 PERSONALITIES = {
     "helpful_assistant": "You are a helpful, friendly AI assistant.",

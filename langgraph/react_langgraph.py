@@ -63,7 +63,7 @@ class AgentState(TypedDict):
 
 #3.SETUP THE LLM
 llm=ChatGroq(
-    model="qwen/qwen3.6-27b",
+    model="openai/gpt-oss-120b",
     api_key=os.environ.get("GROQ_API_KEY"),
     temperature=0
 ) 

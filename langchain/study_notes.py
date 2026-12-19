@@ -50,7 +50,7 @@ Study Notes:
 Question: {question}""")
 
 #step7 LLM
-llm=ChatGroq(model="qwen/qwen3.6-27b",temperature=0)
+llm=ChatGroq(model="openai/gpt-oss-120b",temperature=0)
 parser=StrOutputParser()
 
 def format_docs(docs):

@@ -50,7 +50,7 @@ If the answer is not in the context,say "I don't know based on the provided note
 Context:{context} Question:{question}  """)
 
 #step 7 LLM
-llm=ChatGroq(model="qwen/qwen3.6-27b",temperature=0)
+llm=ChatGroq(model="openai/gpt-oss-120b",temperature=0)
 parser=StrOutputParser()
 
 def format_docs(docs):

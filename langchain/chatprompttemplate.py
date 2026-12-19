@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 llm=ChatGroq(
-    model="qwen/qwen3.6-27b",
+    model="openai/gpt-oss-120b",
     temperature=0.7
 )
 

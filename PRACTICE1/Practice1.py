@@ -6,7 +6,7 @@ load_dotenv()
 client=Groq()
 
 response=client.chat.completions.create(
-    model="qwen/qwen3.6-27b",
+    model="openai/gpt-oss-120b",
     messages=[{"role":"system", "content":"explain technical terms to me like i am a 10 year old"},
     {"role":"user","content":"explain what is API in simple terms"}
     ]

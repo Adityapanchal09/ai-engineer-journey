@@ -11,7 +11,7 @@ fact=fact_response.json()["text"]
 print(f"Fact:{fact}")
 
 response=client.chat.completions.create(
-    model="qwen/qwen3.6-27b",
+    model="openai/gpt-oss-120b",
     messages=[{
         "role":"system","content":"You are a curious Science Explainer"
 

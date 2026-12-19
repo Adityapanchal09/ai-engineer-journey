@@ -16,7 +16,7 @@ class State(TypedDict):
 
 
 #step2 -define a node(just a python function) Node1-Chat node
-llm=ChatGroq(model="qwen/qwen3.6-27b",temperature=0.7)
+llm=ChatGroq(model="openai/gpt-oss-120b",temperature=0.7)
 
 def chat_node(state:State)->State:
     #get the last message from state

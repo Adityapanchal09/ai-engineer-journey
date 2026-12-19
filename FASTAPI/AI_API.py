@@ -24,7 +24,7 @@ class SummarizeRequest(BaseModel):
 #---helper Function---
 def ask_ai(system:str,user:str)->str:
     response=client.chat.completions.create(
-        model="qwen/qwen3.6-27b",
+        model="openai/gpt-oss-120b",
         messages=[
             {"role":"system","content":system},
             {"role":"user","content":user}

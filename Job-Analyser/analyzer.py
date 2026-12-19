@@ -49,7 +49,7 @@ def clean_response(text: str) -> str:
 
 def analyze_job_post(job_description:str)->JobAnalysis:
     response=client.chat.completions.create(
-        model="qwen/qwen3.6-27b",
+        model="openai/gpt-oss-120b",
         max_tokens=4096,
         messages=[
             {"role":"system","content":SYSTEM_PROMPT},

@@ -60,7 +60,7 @@ def retrieve(query,chunks,embeddings,messages,top_k=3,threshold=0.3):
 def answer(query,relevant_chunks):
     context="\n\n".join(relevant_chunks)
     response=client.chat.completions.create(
-        model="qwen/qwen3.6-27b",
+        model="openai/gpt-oss-120b",
         messages=[
             {"role":"system","content":f"""Answer only using the CONTEXT below,
              if answer not in context,say"Not found in the document"

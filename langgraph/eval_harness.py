@@ -55,7 +55,7 @@ tools=[calculator,get_word_length,web_search]
 class AgentState(TypedDict):
     messages:Annotated[list,add_messages]
 
-llm=ChatGroq(model="qwen/qwen3.6-27b",api_key=os.environ.get("GROQ_API_KEY"),temperature=0)
+llm=ChatGroq(model="openai/gpt-oss-120b",api_key=os.environ.get("GROQ_API_KEY"),temperature=0)
 llm_with_tools=llm.bind_tools(tools)    
            
 def strip_think_block(text:str)->str:
