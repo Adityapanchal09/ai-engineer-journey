@@ -200,7 +200,7 @@ if user_input:
     #build messages list same as your run_agent()
     messages=[
         {"role":"system","content":TOOLS_DESCRIPTION},
-        {"role":"user","content":user_input}]
+        {"role":"user","content":user_input}]+st.session_state.conversation_history.copy()
     tools_used=[]
     final_reply=""
 
