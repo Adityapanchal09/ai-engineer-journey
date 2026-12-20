@@ -34,7 +34,7 @@ def chunk_text(text):
     chunks = [c.strip() for c in text.split("\n\n") if c.strip()]
     return chunks
 
-def retrieve(query,chunks,embeddings,messages,top_k=3,threshold=0.3):
+def retrieve(query,chunks,embeddings,messages,top_k=3,threshold=0.15):
     # find the last user message before the current one
     user_messages = [m for m in messages if m["role"] == "user"]
     
@@ -51,6 +51,7 @@ def retrieve(query,chunks,embeddings,messages,top_k=3,threshold=0.3):
     top_idx = sims.argsort(descending=True)[:top_k]
     
     print("Top scores:", [round(sims[i].item(), 3) for i in top_idx])
+    st.caption(f"Top scores: {[round(sims[i].item(), 3) for i in top_idx]}")
     
     return [chunks[i] for i in top_idx if sims[i].item() >= threshold]
     
